@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Domine:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/css/styles.css">
   <script src="../assets/js/switch.js"></script>
-  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script>(function(){var t=null;try{t=sessionStorage.getItem("theme")}catch(e){}if(t!=="light"&&t!=="dark"){var h=new Date().getHours();t=(h>=7&&h<19)?"light":"dark"}document.documentElement.dataset.theme=t})();</script>
 </head>
 <body data-root="../" data-page="work/aita.html">
   <a class="skip-link" href="#main">Skip to content</a>

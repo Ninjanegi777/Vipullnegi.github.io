@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Domine:wght@400;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script src="assets/js/switch.js"></script>
-  <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script>(function(){var t=null;try{t=sessionStorage.getItem("theme")}catch(e){}if(t!=="light"&&t!=="dark"){var h=new Date().getHours();t=(h>=7&&h<19)?"light":"dark"}document.documentElement.dataset.theme=t})();</script>
 </head>
 <body data-page="index.html">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -38,14 +38,14 @@
             </div>
           </div>
           <figure class="hero-portrait reveal">
-            <img src="assets/img/cOhpmrDGlhqRqouPaykukZ7jaLA.png" alt="Vipul Negi sitting on rocks by the sea">
-            <figcaption><strong>Based in Ireland</strong>Working with teams worldwide</figcaption>
+            <div class="hero-photo"><img src="assets/img/cOhpmrDGlhqRqouPaykukZ7jaLA.png" alt="Vipul Negi sitting on rocks by the sea"></div>
+            <figcaption><span class="dot" aria-hidden="true"></span><span><strong>Based in Ireland</strong> · working with teams worldwide</span></figcaption>
           </figure>
         </div>
 
         <!-- Numbers: edit freely -->
         <div class="stats reveal">
-          <div class="stat"><b>10+ yrs</b><span>designing digital products</span></div>
+          <div class="stat"><b>6+ yrs</b><span>designing digital products</span></div>
           <div class="stat"><b>$30M+</b><span>ROI across enterprise projects</span></div>
           <div class="stat"><b>40%</b><span>conversion increases delivered</span></div>
           <div class="stat"><b>35%</b><span>faster design-to-dev handoff</span></div>

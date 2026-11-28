@@ -23,8 +23,8 @@ const ROOT = document.body.dataset.root || "";
 const PAGE = document.body.dataset.page || "";
 const TASK = document.body.dataset.task || "WELCOME.EXE";
 
-const winLogo = (s = 32) =>
-  `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges"><rect x="2" y="2" width="13" height="13" fill="#e53935"/><rect x="17" y="2" width="13" height="13" fill="#43a047"/><rect x="2" y="17" width="13" height="13" fill="#1e88e5"/><rect x="17" y="17" width="13" height="13" fill="#fdd835"/></svg>`;
+const logoMark = (s = 32) =>
+  `<svg width="${s}" height="${s}" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges"><rect x="1" y="1" width="30" height="30" fill="#000080"/><path d="M1 1h30v2H3v28H1z" fill="#4f6fd6"/><path d="M8 8h5v4h2v4h2v4h2v-4h2v-4h2V8h5v4h-2v4h-2v4h-2v4h-2v4h-6v-4h-2v-4h-2v-4h-2v-4H8z" fill="#00b3b3"/><path d="M6 6h5v4h2v4h2v4h2v-4h2v-4h2V6h5v4h-2v4h-2v4h-2v4h-2v4h-6v-4h-2v-4h-2v-4H8v-4H6z" fill="#ffeb3b"/></svg>`;
 
 /* ---------- Top menu bar ---------- */
 function renderTopbar() {
@@ -39,7 +39,7 @@ function renderTopbar() {
     .join("");
   el.innerHTML = `
     <div class="wrap">
-      <a class="logo95" href="${ROOT}index.html" aria-label="${SITE.name}, home">${winLogo()}<span>VIPUL.EXE</span></a>
+      <a class="logo95" href="${ROOT}index.html" aria-label="${SITE.name}, home">${logoMark()}<span>VIPUL.EXE</span></a>
       <nav class="topnav" aria-label="Main">${links}<a class="btn btn--yellow" href="${SITE.resume}" target="_blank" rel="noopener">Resume.pdf</a></nav>
     </div>`;
 }
@@ -78,7 +78,7 @@ function renderTaskbar() {
   const bar = document.createElement("div");
   bar.className = "taskbar";
   bar.innerHTML = `
-    <button type="button" class="btn start" id="start-btn" aria-expanded="false" aria-controls="start-menu">${winLogo(20)} Start</button>
+    <button type="button" class="btn start" id="start-btn" aria-expanded="false" aria-controls="start-menu">${logoMark(20)} Start</button>
     <span class="sunken task-tab">${TASK}</span>
     <span class="task-spacer"></span>
     <span id="mode-switch-slot"></span>

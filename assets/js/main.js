@@ -51,8 +51,9 @@ function renderHeader() {
       </a>
       <div class="header-actions">
         <nav class="nav" id="site-nav" aria-label="Main">
+          <span class="nav-ind" aria-hidden="true"></span>
           ${links}
-          <a class="btn btn--primary" href="${SITE.resume}" target="_blank" rel="noopener">Resume ${icons.arrow}</a>
+          <a href="${SITE.resume}" target="_blank" rel="noopener">Resume</a>
         </nav>
         <span id="mode-switch-slot"></span>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch colour theme"></button>
@@ -74,29 +75,77 @@ function renderHeader() {
     toggle.innerHTML = icons.menu;
   }));
 
+  initNavGlide(nav);
+
   const onScroll = () => el.classList.toggle("is-scrolled", window.scrollY > 8);
   onScroll();
   window.addEventListener("scroll", onScroll, { passive: true });
 }
 
-/* ---------- Theme (light / dark, remembered per visitor) ---------- */
+/* ---------- Header links: one blue pill glides between them on hover (desktop only) ---------- */
+function initNavGlide(nav) {
+  const ind = nav.querySelector(".nav-ind");
+  const links = [...nav.querySelectorAll("a")];
+  const desktop = matchMedia("(min-width: 821px)");
+  let active = null;
+  const show = (a) => {
+    if (!desktop.matches) return;
+    const fresh = !active;
+    if (fresh) ind.style.transition = "none"; // first hover: appear in place, no slide-in from nowhere
+    ind.style.left = a.offsetLeft + "px";
+    ind.style.top = a.offsetTop + "px";
+    ind.style.width = a.offsetWidth + "px";
+    ind.style.height = a.offsetHeight + "px";
+    if (fresh) { ind.offsetWidth; ind.style.transition = ""; }
+    ind.classList.add("is-on");
+    links.forEach((l) => l.classList.toggle("is-hot", l === a));
+    active = a;
+  };
+  const hide = () => {
+    ind.classList.remove("is-on");
+    links.forEach((l) => l.classList.remove("is-hot"));
+    active = null;
+  };
+  links.forEach((a) => {
+    a.addEventListener("mouseenter", () => show(a));
+    a.addEventListener("focus", () => { if (a.matches(":focus-visible")) show(a); });
+  });
+  nav.addEventListener("mouseleave", () => { if (!nav.contains(document.activeElement) || !document.activeElement.matches(":focus-visible")) hide(); });
+  nav.addEventListener("focusout", (e) => { if (!nav.contains(e.relatedTarget)) hide(); });
+  window.addEventListener("resize", () => { if (active) show(active); });
+}
+
+/* ---------- Theme: follows the visitor's local time ----------
+   Light from DAY_START to DAY_END (visitor's own clock), dark otherwise; light is the fallback.
+   The sun/moon button overrides it for the current visit only (sessionStorage).
+   If you change the hours, change them in the small <script> in each page's <head> too. */
+const DAY_START = 7;  // 7:00
+const DAY_END = 19;   // 19:00
+function themeByTime() {
+  const h = new Date().getHours();
+  return h >= DAY_START && h < DAY_END ? "light" : "dark";
+}
 function initTheme() {
+  const root = document.documentElement;
+  try { localStorage.removeItem("theme"); } catch (e) {} // old setting from before, no longer used
+  let chosen = null;
+  try { chosen = sessionStorage.getItem("theme"); } catch (e) {}
+  root.dataset.theme = chosen === "light" || chosen === "dark" ? chosen : themeByTime();
   const btn = document.getElementById("theme-toggle");
-  if (!btn) return;
-  let saved = null;
-  try { saved = localStorage.getItem("theme"); } catch (e) {}
-  if (saved) document.documentElement.dataset.theme = saved;
-  const isDark = () =>
-    document.documentElement.dataset.theme === "dark" ||
-    (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
-  const paint = () => { btn.innerHTML = isDark() ? icons.sun : icons.moon; };
+  const paint = () => { if (btn) btn.innerHTML = root.dataset.theme === "dark" ? icons.sun : icons.moon; };
   paint();
-  btn.addEventListener("click", () => {
-    const next = isDark() ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("theme", next); } catch (e) {}
+  if (btn) btn.addEventListener("click", () => {
+    chosen = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = chosen;
+    try { sessionStorage.setItem("theme", chosen); } catch (e) {}
     paint();
   });
+  // Keep in step with the clock while the page stays open (e.g. it turns 7pm).
+  setInterval(() => {
+    if (chosen) return;
+    const t = themeByTime();
+    if (root.dataset.theme !== t) { root.dataset.theme = t; paint(); }
+  }, 60000);
 }
 
 /* ---------- Footer + contact band ---------- */

@@ -46,18 +46,21 @@
 
   var css =
     ".ms-btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font:inherit;white-space:nowrap}" +
-    ".ms-btn .ms-knob{position:relative;width:38px;height:20px;flex:0 0 38px}" +
-    ".ms-float{position:fixed;right:16px;bottom:16px;z-index:9000}" +
-    /* modern look */
-    ".ms-modern{min-height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid rgba(127,127,127,.35);background:#111;color:#fff;font-family:'Space Grotesk',system-ui,sans-serif;font-weight:600;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.18)}" +
-    ".ms-modern:hover{background:#1e4b9a}" +
-    ".ms-modern .ms-knob{border-radius:999px;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;box-sizing:border-box}" +
-    ".ms-modern .ms-knob::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;background:#000080}" +
-    /* 95 look */
-    ".ms-95{min-height:40px;padding:0 10px;background:#c0c0c0;color:#000;font-family:'Space Mono',monospace;font-weight:700;font-size:13px;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:inset -1px -1px #808080,inset 1px 1px #dfdfdf}" +
-    ".ms-95:active{border-color:#404040 #fff #fff #404040}" +
-    ".ms-95 .ms-knob{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;box-sizing:border-box}" +
-    ".ms-95 .ms-knob::after{content:'';position:absolute;top:2px;right:2px;width:13px;height:12px;border-radius:50%;background:#1e4b9a}" +
+    /* modern look: pill toggle (95 | Now), uses the modern site's colour tokens so dark mode works */
+    ".ms-pill{min-height:44px;padding:0 4px;background:transparent;border:0;color:var(--ink-2,#3b4658);font-family:'Space Grotesk',system-ui,sans-serif;font-weight:600;font-size:13px;gap:8px}" +
+    ".ms-pt{position:relative;display:block;width:44px;height:24px;border-radius:999px;background:var(--brand,#1e4b9a);transition:background .2s}" +
+    ".ms-pt i{position:absolute;top:3px;left:23px;width:18px;height:18px;border-radius:50%;background:var(--surface,#fff);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .2s cubic-bezier(.2,.7,.2,1)}" +
+    ".ms-pill:hover .ms-pt{filter:brightness(1.08)}" +
+    ".ms-pill.off .ms-pt{background:var(--muted,#6b7484)}" +
+    ".ms-pill.off .ms-pt i{left:3px}" +
+    /* 95 look: early-90s slide switch (95 | NOW) */
+    ".ms-slide{min-height:40px;padding:0 4px;background:transparent;border:0;color:#000;font:700 12px Arial,Helvetica,sans-serif;gap:6px}" +
+    ".ms-trk{position:relative;display:block;width:76px;height:26px;background:#808080;border:2px solid;border-color:#404040 #fff #fff #404040;box-sizing:border-box}" +
+    ".ms-thumb{position:absolute;top:1px;left:1px;width:36px;height:20px;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:3px;transition:left .16s steps(4)}" +
+    ".ms-thumb i{display:block;width:2px;height:10px;background:#808080;border-right:1px solid #fff}" +
+    ".ms-slide.on .ms-thumb{left:35px}" +
+    ".ms-slide:hover .ms-thumb{background:#d4d0c8}" +
+    ".ms-slide .ms-tl{letter-spacing:.5px}" +
     ".ms-btn:focus-visible{outline:3px solid #ffeb3b;outline-offset:2px}" +
     /* overlay */
     ".ms-overlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .25s ease}" +
@@ -72,7 +75,6 @@
     ".ms-crt{font-size:clamp(22px,4vw,34px);line-height:1.4;padding:24px;max-width:640px;width:100%}" +
     ".ms-crt .c{animation:msb 1s steps(2,start) infinite}" +
     "@keyframes msb{to{visibility:hidden}}" +
-    "@media (max-width:480px){.ms-modern{padding:0 10px}.ms-modern .ms-label{display:none}}" +
     ".ms-flash{position:fixed;inset:0;background:#fff;z-index:99998;animation:msf .6s ease-out forwards;pointer-events:none}" +
     "@keyframes msf{from{opacity:1}to{opacity:0}}";
 
@@ -86,13 +88,40 @@
     var b = document.createElement("button");
     b.type = "button";
     var target = mode === "95" ? "modern" : "95";
-    b.className = "ms-btn " + (mode === "95" ? "ms-95" : "ms-modern") + (inSlot ? "" : " ms-float");
-    b.setAttribute("aria-label", mode === "95" ? "Switch to the modern website" : "Switch to the 90s website");
-    b.title = b.getAttribute("aria-label");
+    var label = mode === "95" ? "Switch to the modern website" : "Switch to the 90s website";
+    b.setAttribute("aria-label", label);
+    b.title = label;
+    if (mode === "95") {
+      // Slide switch: knob sits on "95"; clicking slides it to "NOW", then switches.
+      b.className = "ms-btn ms-slide" + (inSlot ? "" : " ms-float");
+      b.setAttribute("role", "switch");
+      b.setAttribute("aria-checked", "false");
+      b.innerHTML =
+        '<span class="ms-tl" aria-hidden="true">95</span>' +
+        '<span class="ms-trk" aria-hidden="true"><span class="ms-thumb"><i></i><i></i><i></i></span></span>' +
+        '<span class="ms-tl" aria-hidden="true">NOW</span>';
+      b.addEventListener("click", function () {
+        if (b.classList.contains("on")) return;
+        b.classList.add("on");
+        b.setAttribute("aria-checked", "true");
+        setTimeout(function () { go(target); }, reduce ? 0 : 200);
+      });
+      return b;
+    }
+    // Pill toggle: knob sits on "Now"; clicking slides it to "95", then switches.
+    b.className = "ms-btn ms-pill" + (inSlot ? "" : " ms-float");
+    b.setAttribute("role", "switch");
+    b.setAttribute("aria-checked", "true");
     b.innerHTML =
-      '<span class="ms-knob" aria-hidden="true"></span>' +
-      "<span class=\"ms-label\">" + (mode === "95" ? "Go modern" : "Go 95") + "</span>";
-    b.addEventListener("click", function () { go(target); });
+      '<span class="ms-tl" aria-hidden="true">95</span>' +
+      '<span class="ms-pt" aria-hidden="true"><i></i></span>' +
+      '<span class="ms-tl" aria-hidden="true">Now</span>';
+    b.addEventListener("click", function () {
+      if (b.classList.contains("off")) return;
+      b.classList.add("off");
+      b.setAttribute("aria-checked", "false");
+      setTimeout(function () { go(target); }, reduce ? 0 : 220);
+    });
     return b;
   }
 
