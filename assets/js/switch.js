@@ -34,6 +34,19 @@
     try { localStorage.setItem(KEY, m); } catch (e) {}
   }
 
+  // 0) Deep links: index.html#go-<page>[--<section>] opens that page (in the visitor's version).
+  //    e.g. #go-lisha, #go-lisha--challenge, #go-about, #go-contact, #go-aita, #go-cox, #go-home.
+  //    Used for preview links that should open on a specific page instead of the home page.
+  var GO = { home: "index.html", about: "about.html", contact: "contact.html",
+             lisha: "work/lisha.html", aita: "work/aita.html", cox: "work/cox-smb.html" };
+  var go = /^#go-([a-z]+)(?:--([a-z0-9-]+))?$/.exec(hash);
+  if (go && GO[go[1]] && ROOT && /(^|\/)index\.html$/.test(rel)) {
+    var want = getSavedEarly() || DEFAULT_MODE;
+    location.replace(ROOT + (want === "95" ? "95/" : "") + GO[go[1]] + (go[2] ? "#" + go[2] : ""));
+    return;
+  }
+  function getSavedEarly() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+
   // 1) Keep visitors in the version they picked.
   var wanted = getSaved() || DEFAULT_MODE;
   if (wanted !== mode && ROOT) {
