@@ -39,10 +39,11 @@
   //    Used for preview links that should open on a specific page instead of the home page.
   var GO = { home: "index.html", about: "about.html", contact: "contact.html",
              lisha: "work/lisha.html", aita: "work/aita.html", cox: "work/cox-smb.html" };
-  var go = /^#go-([a-z]+)(?:--([a-z0-9-]+))?$/.exec(hash);
-  if (go && GO[go[1]] && ROOT && /(^|\/)index\.html$/.test(rel)) {
+  // (named deepLink, not "go": go() below is the function that switches versions)
+  var deepLink = /^#go-([a-z]+)(?:--([a-z0-9-]+))?$/.exec(hash);
+  if (deepLink && GO[deepLink[1]] && ROOT && /(^|\/)index\.html$/.test(rel)) {
     var want = getSavedEarly() || DEFAULT_MODE;
-    location.replace(ROOT + (want === "95" ? "95/" : "") + GO[go[1]] + (go[2] ? "#" + go[2] : ""));
+    location.replace(ROOT + (want === "95" ? "95/" : "") + GO[deepLink[1]] + (deepLink[2] ? "#" + deepLink[2] : ""));
     return;
   }
   function getSavedEarly() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
