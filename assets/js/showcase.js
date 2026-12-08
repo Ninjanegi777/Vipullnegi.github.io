@@ -17,6 +17,18 @@
     var cur = 0;
 
     var stage = sc.querySelector(".sc-stage");
+    // Phone layout: the image sits in a scrollable .sc-screen; pins belong to the image, so they live there.
+    var screen = sc.querySelector(".sc-screen");
+    var pinHost = screen || stage;
+    var scrollHint = sc.querySelector(".sc-scroll");
+    function checkTall() {
+      if (!screen || !scrollHint) return;
+      var tall = img.naturalHeight && (img.clientHeight > screen.clientHeight + 8);
+      scrollHint.hidden = !tall;
+      screen.classList.toggle("is-tall", !!tall);
+    }
+    img.addEventListener("load", checkTall);
+    window.addEventListener("resize", checkTall);
     var hint = sc.querySelector(".sc-hint");
     var openPin = null;
     function closeNote() {
@@ -28,7 +40,7 @@
     }
     function renderPins(list) {
       closeNote();
-      stage.querySelectorAll(".sc-pin").forEach(function (n) { n.remove(); });
+      pinHost.querySelectorAll(".sc-pin").forEach(function (n) { n.remove(); });
       if (hint) hint.hidden = !list.length;
       list.forEach(function (n, k) {
         var b = document.createElement("button");
@@ -53,12 +65,12 @@
           pop.querySelector("p").textContent = n.t;
           pop.querySelector(".sc-note-x").addEventListener("click", function (ev) { ev.stopPropagation(); closeNote(); b.focus(); });
           pop.addEventListener("click", function (ev) { ev.stopPropagation(); });
-          stage.appendChild(pop);
+          pinHost.appendChild(pop);
           b.classList.add("is-open");
           b.setAttribute("aria-expanded", "true");
           openPin = { btn: b, pop: pop };
         });
-        stage.appendChild(b);
+        pinHost.appendChild(b);
       });
     }
     document.addEventListener("click", function (e) { if (openPin && !stage.contains(e.target)) closeNote(); });
@@ -68,6 +80,8 @@
       cur = (i + thumbs.length) % thumbs.length;
       var b = thumbs[cur];
       img.src = b.getAttribute("data-src");
+      if (screen) screen.scrollTop = 0;
+      checkTall();
       img.alt = b.getAttribute("data-alt");
       img.setAttribute("aria-label", img.alt + ". Click to enlarge and zoom");
       title.textContent = b.getAttribute("data-t");
@@ -84,7 +98,7 @@
       if (focus) thumbs[cur].focus();
       if (!quiet && sc.dataset.sync) {
         var key = b.getAttribute("data-pair");
-        document.querySelectorAll('.showcase[data-sync="' + sc.dataset.sync + '"]').forEach(function (o) {
+        document.querySelectorAll('[data-sync="' + sc.dataset.sync + '"]').forEach(function (o) {
           if (o !== sc && o._showPair) o._showPair(key);
         });
       }

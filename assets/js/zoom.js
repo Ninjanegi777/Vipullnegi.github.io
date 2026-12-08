@@ -173,6 +173,7 @@
     }
   }
 
+  window.vnZoom = function (src, alt, from) { open(src, alt, from); };
   function init() {
     document.querySelectorAll("img.zoomable").forEach(function (im) {
       im.setAttribute("tabindex", "0");

@@ -227,19 +227,72 @@ function initTabs() {
   });
 }
 
-/* ---------- Case studies: table of contents highlight ---------- */
+/* ---------- Case studies: table of contents ----------
+   Clicking a link scrolls to its section and keeps correcting the landing spot
+   while images above it finish loading (they change the page height mid-scroll). */
 function initToc() {
   const links = [...document.querySelectorAll(".toc a")];
-  if (!links.length || !("IntersectionObserver" in window)) return;
+  if (!links.length) return;
   const map = new Map(links.map((a) => [a.getAttribute("href").slice(1), a]));
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      links.forEach((a) => a.classList.remove("is-active"));
-      map.get(e.target.id)?.classList.add("is-active");
+  let pinned = null; // while auto-scrolling, keep the clicked link highlighted
+  const setActive = (id) => {
+    links.forEach((a) => a.classList.remove("is-active"));
+    map.get(id)?.classList.add("is-active");
+  };
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      if (pinned) return;
+      entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
+    }, { rootMargin: "-30% 0px -60% 0px" });
+    map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+  }
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let job = 0;
+  const targetY = (el) => {
+    const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    return Math.max(0, Math.min(max, Math.round(el.getBoundingClientRect().top + scrollY - margin)));
+  };
+  function goTo(id, smooth) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const me = ++job, start = performance.now();
+    pinned = id; setActive(id);
+    // start loading the images on the way, so the page settles sooner
+    document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
+      if (img.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) img.loading = "eager";
     });
-  }, { rootMargin: "-30% 0px -60% 0px" });
-  map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+    let aim = targetY(el), lastY = -1, still = 0;
+    window.scrollTo({ top: aim, behavior: smooth && !reduce ? "smooth" : "auto" });
+    const cancel = () => { if (job === me) { job++; pinned = null; } stop(); };
+    const stop = () => ["wheel", "touchstart", "keydown", "mousedown"].forEach((t) => removeEventListener(t, cancel, true));
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach((t) => addEventListener(t, cancel, { capture: true, passive: true }));
+    (function tick() {
+      if (job !== me) return;
+      const now = targetY(el), y = Math.round(scrollY);
+      const moving = Math.abs(y - lastY) > 1; lastY = y;
+      if (now !== aim) { // the section moved (images loaded): re-aim
+        aim = now;
+        window.scrollTo({ top: aim, behavior: moving && smooth && !reduce ? "smooth" : "auto" });
+        still = 0;
+      } else if (!moving && Math.abs(y - aim) > 2) {
+        window.scrollTo({ top: aim, behavior: "auto" }); still = 0;
+      } else if (!moving) still++;
+      if (still >= 4 || performance.now() - start > 4000) { pinned = null; stop(); return; }
+      setTimeout(tick, 120);
+    })();
+  }
+  links.forEach((a) => a.addEventListener("click", (e) => {
+    const id = a.getAttribute("href").slice(1);
+    if (!document.getElementById(id)) return;
+    e.preventDefault();
+    if (location.hash !== "#" + id) history.pushState(null, "", "#" + id);
+    goTo(id, true);
+  }));
+  // arriving with #section (deep links, back/forward): land on it once things load
+  const fromHash = () => { const id = decodeURIComponent(location.hash.slice(1)); if (id && document.getElementById(id)) goTo(id, false); };
+  addEventListener("popstate", fromHash);
+  if (location.hash) { fromHash(); addEventListener("load", fromHash, { once: true }); }
 }
 
 /* ---------- Image lightbox (any .gallery img) ---------- */

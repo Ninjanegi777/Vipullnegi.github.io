@@ -48,6 +48,49 @@
   }
   function getSavedEarly() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
 
+  // 0b) Preview only (not the live github.io site): when the preview reloads after an edit, it
+  //     always starts at index.html. Reopen the page and section that was last on screen instead.
+  //     Only on a fresh load (no link click inside the site), and only for a recent visit.
+  var RESUME = "previewResume";
+  var PREVIEW = (function () {
+    // only inside the Claude preview: the page is in a frame, and not on the live site or a local test server
+    var framed; try { framed = window.top !== window.self; } catch (e) { framed = true; }
+    return framed && !/(^|\.)vipuluxlab\.com$|\.github\.io$|^localhost$|^127\.0\.0\.1$/i.test(location.hostname);
+  })();
+  // window.name survives link clicks inside the same frame, but a reloaded preview starts with a fresh one
+  var MARK = "vn-preview-frame";
+  var freshFrame = window.name !== MARK;
+  if (PREVIEW) { try { window.name = MARK; } catch (e) {} }
+  if (PREVIEW && ROOT && freshFrame && !hash && /(^|\/)index\.html$/.test(rel)) {
+    var last = null;
+    try { last = JSON.parse(localStorage.getItem(RESUME) || "null"); } catch (e) {}
+    if (last && last.rel && Date.now() - last.t < 6 * 3600 * 1000) {
+      try { sessionStorage.setItem(RESUME + "Y", String(last.section ? -1 : last.y || 0)); } catch (e) {}
+      if (last.rel !== rel) {
+        location.replace(ROOT + last.rel + (last.section ? "#" + last.section : ""));
+        return;
+      }
+    }
+  }
+  if (PREVIEW && ROOT) {
+    // remember where we are (page + the case-study section at the top of the screen, or the scroll position)
+    var remember = function () {
+      var section = "";
+      var secs = document.querySelectorAll(".cs-section[id]");
+      for (var i = 0; i < secs.length; i++) { if (secs[i].getBoundingClientRect().top <= 140) section = secs[i].id; }
+      try { localStorage.setItem(RESUME, JSON.stringify({ rel: rel, section: section, y: Math.round(scrollY), t: Date.now() })); } catch (e) {}
+    };
+    var rt = null;
+    addEventListener("scroll", function () { clearTimeout(rt); rt = setTimeout(remember, 250); }, { passive: true });
+    addEventListener("load", function () {
+      // after a resume with no section to land on, put the scroll position back
+      var y = null;
+      try { y = sessionStorage.getItem(RESUME + "Y"); sessionStorage.removeItem(RESUME + "Y"); } catch (e) {}
+      if (y !== null && +y > 0 && !location.hash) { scrollTo(0, +y); setTimeout(function () { scrollTo(0, +y); }, 400); }
+      remember();
+    });
+  }
+
   // 1) Keep visitors in the version they picked.
   var wanted = getSaved() || DEFAULT_MODE;
   if (wanted !== mode && ROOT) {
