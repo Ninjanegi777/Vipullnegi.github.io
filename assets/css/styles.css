@@ -39,21 +39,6 @@
   --ease: cubic-bezier(.2, .7, .2, 1);
 }
 
-/* Dark theme is only applied via data-theme="dark" (set by local time of day, see assets/js/main.js). */
-:root[data-theme="dark"] {
-  --bg: #0b111d;
-  --surface: #121a2a;
-  --surface-2: #182236;
-  --ink: #e9eef6;
-  --ink-2: #c3ccda;
-  --muted: #8e99ab;
-  --line: #243049;
-  --brand: #86a9ec;
-  --brand-soft: #1a2741;
-  --on-brand: #0b111d;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
-}
-
 /* ---------- 2. Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -637,8 +622,6 @@ h1, h2, h3, h4 { font-family: var(--font-serif); font-weight: 700; line-height: 
 .journey-tag { align-self: flex-start; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 5px 12px; border-radius: 999px; }
 .journey--now .journey-tag { background: #fdebd8; color: #9a4a0b; }
 .journey--next .journey-tag { background: #dcf1fd; color: #0b5d8a; }
-[data-theme="dark"] .journey--now .journey-tag { background: rgba(253, 160, 80, .16); color: #ffc08a; }
-[data-theme="dark"] .journey--next .journey-tag { background: rgba(80, 180, 253, .16); color: #8fd3ff; }
 .journey figcaption { font-size: var(--fs-sm); line-height: 1.55; color: var(--muted); }
 .journey figcaption strong { display: block; color: var(--ink); font-size: var(--fs-base, 1rem); margin-bottom: 4px; }
 @media (max-width: 720px) { .journey-pair { grid-template-columns: 1fr; } }

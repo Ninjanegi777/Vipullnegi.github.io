@@ -56,7 +56,6 @@ function renderHeader() {
           <a href="${SITE.resume}" target="_blank" rel="noopener">Resume</a>
         </nav>
         <span id="mode-switch-slot"></span>
-        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch colour theme"></button>
         <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">${icons.menu}</button>
       </div>
     </div>`;
@@ -115,37 +114,11 @@ function initNavGlide(nav) {
   window.addEventListener("resize", () => { if (active) show(active); });
 }
 
-/* ---------- Theme: follows the visitor's local time ----------
-   Light from DAY_START to DAY_END (visitor's own clock), dark otherwise; light is the fallback.
-   The sun/moon button overrides it for the current visit only (sessionStorage).
-   If you change the hours, change them in the small <script> in each page's <head> too. */
-const DAY_START = 7;  // 7:00
-const DAY_END = 19;   // 19:00
-function themeByTime() {
-  const h = new Date().getHours();
-  return h >= DAY_START && h < DAY_END ? "light" : "dark";
-}
+/* ---------- Theme: the modern site is light only ----------
+   (Dark mode was removed on 8 Dec 2026.) Clears old saved theme settings. */
 function initTheme() {
-  const root = document.documentElement;
-  try { localStorage.removeItem("theme"); } catch (e) {} // old setting from before, no longer used
-  let chosen = null;
-  try { chosen = sessionStorage.getItem("theme"); } catch (e) {}
-  root.dataset.theme = chosen === "light" || chosen === "dark" ? chosen : themeByTime();
-  const btn = document.getElementById("theme-toggle");
-  const paint = () => { if (btn) btn.innerHTML = root.dataset.theme === "dark" ? icons.sun : icons.moon; };
-  paint();
-  if (btn) btn.addEventListener("click", () => {
-    chosen = root.dataset.theme === "dark" ? "light" : "dark";
-    root.dataset.theme = chosen;
-    try { sessionStorage.setItem("theme", chosen); } catch (e) {}
-    paint();
-  });
-  // Keep in step with the clock while the page stays open (e.g. it turns 7pm).
-  setInterval(() => {
-    if (chosen) return;
-    const t = themeByTime();
-    if (root.dataset.theme !== t) { root.dataset.theme = t; paint(); }
-  }, 60000);
+  document.documentElement.dataset.theme = "light";
+  try { localStorage.removeItem("theme"); sessionStorage.removeItem("theme"); } catch (e) {}
 }
 
 /* ---------- Footer + contact band ---------- */
