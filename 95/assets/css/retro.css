@@ -577,3 +577,74 @@ p { margin: 0; }
 button.icon { background: none; border: 0; padding: 0; cursor: pointer; }
 @media (max-width: 640px) { .mines-win { top: 60px; } .mines-win .title { cursor: default; } }
 @media (max-width: 520px) { .mines-win { --mc: 22px; } }
+
+/* ---------- Start menu › Games folder ---------- */
+.startmenu .has-sub { position: relative; }
+.startmenu .sub-arrow { margin-left: auto; }
+.startmenu .sub-toggle[aria-expanded="true"] { background: var(--navy); color: #fff; }
+.startmenu .submenu { position: absolute; left: calc(100% - 4px); bottom: -6px; width: 200px; margin: 0; padding: 4px 0; list-style: none; z-index: 91; }
+.startmenu .submenu[hidden] { display: none; }
+@media (max-width: 560px) {
+  .startmenu .submenu { position: static; width: auto; border: 0; box-shadow: none; padding: 0 0 4px 18px; background: transparent; }
+}
+
+/* ---------- Game windows (SOL / SNAKE / BUGHUNT), 90s only ---------- */
+.game-win { position: fixed; z-index: 86; top: 80px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 16px); max-height: calc(100vh - 130px); overflow: auto; user-select: none; -webkit-user-select: none; }
+.game-win[hidden] { display: none; }
+.game-win .title { cursor: move; touch-action: none; }
+.g-body { padding: 8px; }
+.g-menu { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font: 700 13px var(--f-body); margin: 2px 0 8px; }
+.g-btn { font: 700 13px var(--f-body); padding: 4px 12px; background: var(--face); border: 2px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); cursor: pointer; }
+.g-btn:active { border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
+.g-stat { font: 700 13px var(--f-body); }
+.g-status { margin: 8px 0 0; padding: 3px 6px; font: 700 12px var(--f-body); border: 2px solid; border-color: #808080 var(--hi) var(--hi) #808080; max-width: 470px; }
+
+/* Solitaire */
+.sol-win { --cw: 60px; --ch: 84px; --off: 20px; }
+.sol-board { background: #0b7a3e; padding: 10px; border: 3px solid; border-color: #808080 var(--hi) var(--hi) #808080; touch-action: none; }
+.sol-top, .sol-tab { display: grid; grid-template-columns: repeat(7, var(--cw)); gap: 8px; }
+.sol-top { margin-bottom: 14px; }
+.sol-gap { display: block; }
+.sol-pile { position: relative; width: var(--cw); height: var(--ch); border: 2px dashed rgba(255, 255, 255, .35); border-radius: 5px; }
+.sol-stock { cursor: pointer; }
+.sol-col { height: auto; min-height: var(--ch); }
+.sol-pile .card { position: absolute; left: -2px; top: -2px; }
+.card { width: var(--cw); height: var(--ch); background: #fff; border: 1px solid #000; border-radius: 5px; box-shadow: 1px 1px 0 rgba(0, 0, 0, .35); color: #000; font: 700 15px var(--f-body); cursor: grab; touch-action: none; }
+.card.red { color: #c80000; }
+.card .cr { position: absolute; top: 3px; left: 4px; line-height: 1; }
+.card .cs { position: absolute; right: 5px; bottom: 2px; font-size: 26px; line-height: 1; }
+.card.back { cursor: default; background: repeating-linear-gradient(45deg, #000080 0 4px, #1f4fd1 4px 8px); border: 3px solid #fff; outline: 1px solid #000; }
+.sol-stock .card.back { cursor: pointer; }
+.card.is-sel { outline: 3px solid #ffd500; outline-offset: -1px; }
+.card.is-drag { z-index: 50; cursor: grabbing; box-shadow: 3px 4px 0 rgba(0, 0, 0, .35); }
+.card.is-bounce { animation: sol-bounce .6s ease-in-out 3; }
+@keyframes sol-bounce { 50% { transform: translateY(-14px) rotate(-4deg); } }
+@media (max-width: 560px) { .sol-win { --cw: 42px; --ch: 60px; --off: 16px; } .sol-top, .sol-tab { gap: 4px; } .card { font-size: 11px; } .card .cs { font-size: 18px; } .sol-board { padding: 6px; } }
+
+/* Snake */
+.sn-wrap { position: relative; border: 3px solid; border-color: #808080 var(--hi) var(--hi) #808080; width: max-content; margin: 0 auto; }
+.sn-canvas { display: block; width: 324px; height: 324px; image-rendering: pixelated; max-width: calc(100vw - 60px); max-height: calc(100vw - 60px); }
+.sn-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 20px; background: rgba(15, 56, 15, .78); color: #9bbc0f; font: 700 13px var(--f-body); cursor: pointer; }
+.sn-overlay[hidden] { display: none; }
+.sn-overlay p { margin: 0; font: 28px var(--f-disp); }
+.sn-pad { display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(2, 40px); gap: 4px; justify-content: center; margin-top: 8px; }
+.sn-pad button { font: 700 16px var(--f-body); background: var(--face); border: 2px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); cursor: pointer; }
+.sn-pad button:active { border-color: var(--lo) var(--hi) var(--hi) var(--lo); }
+.sn-pad [data-d="up"] { grid-column: 2; grid-row: 1; }
+.sn-pad [data-d="left"] { grid-column: 1; grid-row: 2; }
+.sn-pad [data-d="down"] { grid-column: 2; grid-row: 2; }
+.sn-pad [data-d="right"] { grid-column: 3; grid-row: 2; }
+@media (hover: hover) and (pointer: fine) { .sn-pad { display: none; } }
+
+/* Bug Hunt */
+.bh-grid { display: grid; grid-template-columns: repeat(3, 110px); gap: 10px; padding: 12px; background: #008080; border: 3px solid; border-color: #808080 var(--hi) var(--hi) #808080; justify-content: center; }
+.bh-slot { position: relative; width: 110px; height: 84px; padding: 0; background: var(--face); border: 3px solid; border-color: var(--hi) var(--lo) var(--lo) var(--hi); cursor: crosshair; touch-action: manipulation; }
+.bh-screen { position: absolute; inset: 8px; background: #fff; border: 2px solid; border-color: #808080 var(--hi) var(--hi) #808080; display: flex; flex-direction: column; gap: 6px; padding: 8px; }
+.bh-screen i { display: block; height: 5px; background: #c8d3e6; }
+.bh-screen i:nth-child(2) { width: 70%; } .bh-screen i:nth-child(3) { width: 45%; }
+.bh-thing { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.bh-thing svg { width: 46px; height: 46px; animation: bh-pop .18s ease-out; }
+@keyframes bh-pop { from { transform: scale(.2) translateY(14px); } }
+.bh-slot.is-hit { background: #9be59b; }
+.bh-slot.is-oops { background: #ff9b9b; }
+@media (max-width: 560px) { .bh-grid { grid-template-columns: repeat(3, 88px); gap: 6px; padding: 8px; } .bh-slot { width: 88px; height: 70px; } .bh-thing svg { width: 38px; height: 38px; } }

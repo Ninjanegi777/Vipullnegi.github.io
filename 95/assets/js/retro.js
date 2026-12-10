@@ -73,18 +73,24 @@ function renderFooter() {
     </footer>`;
 }
 
-/* ---------- MINES.EXE: loaded on first use (Start menu + desktop icon) ---------- */
-function openMinesGame() {
-  if (window.openMines) { window.openMines(); return; }
+/* ---------- Games: loaded on first use (Start menu › Games, and the Mines desktop icon) ----------
+   Mines lives in mines95.js; Solitaire, Snake and Bug Hunt in games95.js. */
+function loadScript(file, done) {
   const v = (document.querySelector('script[src*="retro.js"]')?.src.match(/\?v=[^&]+/) || [""])[0];
   const sc = document.createElement("script");
-  sc.src = `${ROOT}assets/js/mines95.js${v}`;
-  sc.onload = () => window.openMines && window.openMines();
+  sc.src = `${ROOT}assets/js/${file}${v}`;
+  sc.onload = done;
   document.head.appendChild(sc);
 }
+function openGame(name) {
+  if (name === "mines") {
+    if (window.openMines) window.openMines(); else loadScript("mines95.js", () => window.openMines && window.openMines());
+  } else if (window.openGame95) window.openGame95(name);
+  else loadScript("games95.js", () => window.openGame95 && window.openGame95(name));
+}
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-open-mines]");
-  if (t) { e.preventDefault(); openMinesGame(); }
+  const t = e.target.closest("[data-open-game], [data-open-mines]");
+  if (t) { e.preventDefault(); openGame(t.dataset.openGame || "mines"); }
 });
 
 /* ---------- Taskbar + Start menu + clock ---------- */
@@ -110,7 +116,13 @@ function renderTaskbar() {
       <li><a href="${ROOT}contact.html">✉️ Contact</a></li>
       <li><a href="${SITE.resume}" target="_blank" rel="noopener">📄 Resume.pdf</a></li>
       <li><hr></li>
-      <li><button type="button" data-open-mines>💣 Mines.exe</button></li>
+      <li class="has-sub"><button type="button" class="sub-toggle" aria-expanded="false" aria-controls="games-menu">🎮 Games <span class="sub-arrow" aria-hidden="true">▸</span></button>
+        <ul class="win submenu" id="games-menu" hidden>
+          <li><button type="button" data-open-game="mines">💣 Mines</button></li>
+          <li><button type="button" data-open-game="solitaire">🂡 Solitaire</button></li>
+          <li><button type="button" data-open-game="snake">🐍 Snake</button></li>
+          <li><button type="button" data-open-game="bughunt">🐞 Bug Hunt</button></li>
+        </ul></li>
       <li><hr></li>
       <li><a href="#top">⏻ Shut Down…</a></li>
     </ul>`;
@@ -120,12 +132,25 @@ function renderTaskbar() {
   const setOpen = (open) => {
     menu.hidden = !open;
     btn.setAttribute("aria-expanded", open);
+    if (!open) { const sb = menu.querySelector(".submenu"); if (sb) { sb.hidden = true; menu.querySelector(".sub-toggle").setAttribute("aria-expanded", "false"); } }
     if (open) menu.querySelector("a").focus();
   };
   btn.addEventListener("click", (e) => { e.stopPropagation(); setOpen(menu.hidden); });
   document.addEventListener("click", (e) => { if (!menu.hidden && !menu.contains(e.target)) setOpen(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { setOpen(false); btn.focus(); } });
-  menu.querySelectorAll("a, button").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  menu.querySelectorAll("a, button:not(.sub-toggle)").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  const subBtn = menu.querySelector(".sub-toggle"), sub = menu.querySelector(".submenu"), subLi = menu.querySelector(".has-sub");
+  const setSub = (open) => { sub.hidden = !open; subBtn.setAttribute("aria-expanded", open); };
+  const hoverable = window.matchMedia("(hover: hover)").matches;
+  // with a mouse, hovering already opens the folder, so a click must not close it again
+  subBtn.addEventListener("click", (e) => { e.stopPropagation(); setSub(hoverable ? true : sub.hidden); if (!sub.hidden && e.detail === 0) sub.querySelector("button").focus(); });
+  if (hoverable) {
+    let ht;
+    subLi.addEventListener("mouseenter", () => { clearTimeout(ht); setSub(true); });
+    subLi.addEventListener("mouseleave", () => { ht = setTimeout(() => setSub(false), 250); });
+  }
+  sub.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft" || e.key === "Escape") { e.stopPropagation(); setSub(false); subBtn.focus(); } });
+  subBtn.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { setSub(true); sub.querySelector("button").focus(); } });
 
   const clock = bar.querySelector("#clock");
   const tick = () => {
