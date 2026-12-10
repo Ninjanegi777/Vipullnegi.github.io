@@ -73,6 +73,20 @@ function renderFooter() {
     </footer>`;
 }
 
+/* ---------- MINES.EXE: loaded on first use (Start menu + desktop icon) ---------- */
+function openMinesGame() {
+  if (window.openMines) { window.openMines(); return; }
+  const v = (document.querySelector('script[src*="retro.js"]')?.src.match(/\?v=[^&]+/) || [""])[0];
+  const sc = document.createElement("script");
+  sc.src = `${ROOT}assets/js/mines95.js${v}`;
+  sc.onload = () => window.openMines && window.openMines();
+  document.head.appendChild(sc);
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-open-mines]");
+  if (t) { e.preventDefault(); openMinesGame(); }
+});
+
 /* ---------- Taskbar + Start menu + clock ---------- */
 function renderTaskbar() {
   const bar = document.createElement("div");
@@ -96,6 +110,8 @@ function renderTaskbar() {
       <li><a href="${ROOT}contact.html">✉️ Contact</a></li>
       <li><a href="${SITE.resume}" target="_blank" rel="noopener">📄 Resume.pdf</a></li>
       <li><hr></li>
+      <li><button type="button" data-open-mines>💣 Mines.exe</button></li>
+      <li><hr></li>
       <li><a href="#top">⏻ Shut Down…</a></li>
     </ul>`;
   document.body.append(menu, bar);
@@ -109,7 +125,7 @@ function renderTaskbar() {
   btn.addEventListener("click", (e) => { e.stopPropagation(); setOpen(menu.hidden); });
   document.addEventListener("click", (e) => { if (!menu.hidden && !menu.contains(e.target)) setOpen(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { setOpen(false); btn.focus(); } });
-  menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+  menu.querySelectorAll("a, button").forEach((a) => a.addEventListener("click", () => setOpen(false)));
 
   const clock = bar.querySelector("#clock");
   const tick = () => {
